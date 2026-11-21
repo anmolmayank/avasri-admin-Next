@@ -1,0 +1,11 @@
+Validation performed in the artifact-generation environment:
+- ZIP/source integrity checks: passed for both final archives (`unzip -t` reported no errors).
+- TypeScript/TSX transpilation for syntax: passed for 36 source files with zero syntax diagnostics.
+- Directory-query declaration resolution: passed using the global TypeScript 5.8.3 compiler.
+- Typecheck orchestration harness: passed; confirmed stale production/dev route type folders are removed, fresh type generation runs, and TypeScript is invoked afterward.
+- Node built-in test suite (`npm run test:run`): passed, 4 tests, 0 failures.
+- React Hooks ESLint: not run because npm dependencies could not be installed in this environment (npm registry unavailable; offline cache missing zod-validation-error).
+- Full Next.js typecheck and production build: not run because project dependencies are not installed here. The new typecheck script regenerates fresh Next route types before TypeScript runs.
+- API/database integration: not run; no connected Avasri API or MongoDB instance was available.
+
+No live backend data or sample records were inserted during this work.

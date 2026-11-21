@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Avasri Admin — live Owner and Property management integration
 
-## Getting Started
+This update replaces the Phase 2 static workspace placeholders with live Platform Admin data views. It continues to use the existing Next.js 16 App Router, MUI theme, Admin auth provider, and shared Express API. It does not create a second database, seed fake records, or access MongoDB from the browser.
 
-First, run the development server:
+## Screens
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- `/dashboard` — live Owner and Property totals plus the five most recently returned directory records.
+- `/owners` — searchable and paginated Owner directory; create an Owner without a Property or create an Owner with the first Property; reissue an activation credential for a pending Owner.
+- `/owners/:ownerId` — Owner details, onboarding status and Property memberships.
+- `/properties` — searchable and paginated platform Property directory; create a Property and assign an existing Owner.
+- `/properties/:propertyId` — Property details and existing Owner memberships; assign another eligible account as Owner.
+- `/activate-account` — public Owner activation page from Phase 3; this is not an Admin sign-in route.
+
+The old Tenants, Agreements and Maintenance placeholders were removed from the Platform Admin navigation and route tree. Those resources are property-scoped Owner functions in the current API contract; this Admin API patch does not expose global Platform Admin endpoints for them. They should not be populated by calling Owner endpoints with a Platform Admin token.
+
+## Required backend API
+
+The UI uses these existing Platform Admin routes:
+
+- `GET /api/v1/admin/owners?page=1&limit=20&search=`
+- `POST /api/v1/admin/owners`
+- `GET /api/v1/admin/owners/:ownerId`
+- `POST /api/v1/admin/owners/:ownerId/activation-credential`
+- `POST /api/v1/admin/onboarding/owner-with-property`
+- `GET /api/v1/admin/properties?page=1&limit=20&search=`
+- `GET /api/v1/admin/properties/:propertyId`
+- `POST /api/v1/admin/properties`
+- `POST /api/v1/admin/properties/:propertyId/owners`
+
+These are defined by the Avasri Owner/Property Onboarding Phase 2 API patch. Apply that patch to the existing `avasri-api` repository and restart the API. The backend must mount `adminOwnerRoutes` at `/api/v1/admin` and the connected MongoDB database must be the one containing your Avasri users, OwnerOnboarding, PropertyMembership and Property documents.
+
+Owner activation is handled by the Phase 3 endpoint `POST /api/v1/auth/owner/activate` and is public; it does not grant Admin access.
+
+## Environment
+
+Create/update `.env.local` in `avasri-admin`:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api/v1
+NEXT_PUBLIC_OWNER_APP_URL=http://localhost:5173/login
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_OWNER_APP_URL` to the actual Owner application sign-in URL. Restart Next.js after changing environment values.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The Node API must allow the Admin origin in CORS. For local development, configure the existing API `.env` with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+CLIENT_URL=http://localhost:5173
+CLIENT_URLS=http://localhost:5173,http://localhost:3001
+```
 
-## Learn More
+This requires the API's multi-origin CORS configuration (`env.clientUrls`). If the API snapshot still uses only `CLIENT_URL`/`env.clientUrl`, apply the existing `avasri-api-cors-fix-overlay.zip` first. Restart Node after changing `.env`. Do not use `*` together with credentials.
 
-To learn more about Next.js, take a look at the following resources:
+## Why a directory can be empty
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The UI does not add sample/demo records. It reads what the API finds in MongoDB:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Owner directory includes accounts referenced by `OwnerOnboarding` or by Owner (`role: "owner"`) memberships. An account that only exists in `users` without an Owner onboarding record or Owner membership is not an Owner directory entry.
+- Property directory includes all Property documents.
+- Dashboard totals are returned by those directory APIs; recent rows come from their first page.
 
-## Deploy on Vercel
+Therefore, if an endpoint responds successfully with `total: 0`, the data is not present in the database that the API is connected to, or Owner memberships/onboarding records have not been created. If the UI shows a network/404/401/403 error, follow the error message and verify API URL, backend patch, Admin login token and CORS rather than inserting fake UI data.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Apply
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Extract the full updated project ZIP into a separate folder first, compare it with your current working tree, then copy the updated `src` tree and this README. Keep your `.env.local`, `.git`, package files and any local changes.
+
+Run:
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm run test:run
+npm run build
+npm run dev
+```
+
+`npm run typecheck` clears only the generated Next.js route-type folders, runs `next typegen` against the current App Router, and then runs `tsc --noEmit`. This prevents stale `.next/types` or `.next/dev/types` validators from referencing removed route files. `npm run test:run` uses Node's built-in test runner and currently covers the Admin directory query-string serializer; expand the suite as more business logic is extracted into testable modules.
+
+The Admin project's `dev` and `start` scripts bind Next.js to port **3001** so they do not collide with the Express API on port **3000**. Open `http://localhost:3001`, sign in using an active Platform Admin account, then open Dashboard, Owners and Properties. The Admin routes use the existing `Authorization: Bearer <Admin JWT>` session. They do not use `X-Property-Id` because they are global Platform Admin operations.
+
+## Data integrity and security
+
+- No data is mocked, hardcoded as database values, or auto-seeded.
+- Admin reads and writes go through the authenticated Express API.
+- Owner creation shows the one-time temporary password only in the successful no-store API response; the UI presents it in a one-time dialog and does not persist it.
+- Reissuing an activation credential is only offered for pending Owner accounts. The backend remains authoritative for expiry, rate limits and authorization.
+- Existing Owner/Property records are not mutated by merely opening a page.

@@ -1,0 +1,14 @@
+Integrated against uploaded Avasri-admin.zip.
+
+New:
+- src/app/(auth)/activate-account/page.tsx
+- src/components/auth/owner-activation-form.tsx
+- OWNER-ACTIVATION-INTEGRATION.md
+- OWNER-ACTIVATION-PATCH-MANIFEST.txt
+
+Modified:
+- src/app/(auth)/login/page.tsx
+- src/app/(auth)/layout.tsx
+- src/lib/api/api-client.ts
+
+No dependencies or package scripts changed.
