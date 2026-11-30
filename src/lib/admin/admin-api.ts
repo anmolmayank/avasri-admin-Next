@@ -1,5 +1,6 @@
 import { apiRequest } from "@/lib/api/api-client";
 import { buildDirectoryQuery } from "./directory-query.mjs";
+import { buildActivityLogQuery } from "./activity-log-query.mjs";
 
 export type AccountStatus = "pending" | "active" | "disabled";
 export type OnboardingStatus = "pending_activation" | "active" | "suspended";
@@ -199,3 +200,54 @@ export async function assignOwnerToProperty(propertyId: string, ownerId: string)
   return response.data;
 }
 
+
+/** Roles recorded by the API when an immutable audit event is written. */
+export type ActivityActorRole = "platform_admin" | "owner" | "tenant" | "unassigned";
+
+/** Exact Activity Log response returned by the Node API's Admin audit routes. */
+export interface AdminActivityLog {
+  readonly id: string;
+  readonly property_id: string | null;
+  readonly actor_id: string;
+  readonly actor_role: ActivityActorRole;
+  readonly action: string;
+  readonly description: string;
+  readonly target_type: string | null;
+  readonly target_id: string | null;
+  readonly created_at: string;
+}
+
+export interface AdminActivityLogPage {
+  readonly items: readonly AdminActivityLog[];
+  readonly total: number;
+}
+
+export interface AdminActivityLogQuery {
+  readonly skip?: number;
+  readonly limit?: number;
+  readonly propertyId?: string;
+  readonly actorId?: string;
+  readonly actorRole?: ActivityActorRole;
+  readonly action?: string;
+}
+
+/**
+ * Read platform-wide audit events. These endpoints require the dedicated
+ * Platform Admin token; no X-Property-Id header is sent by this application.
+ */
+export async function listAdminActivityLogs(query: AdminActivityLogQuery = {}) {
+  const response = await apiRequest<AdminActivityLogPage>(
+    `/admin/activity-logs?${buildActivityLogQuery(query)}`,
+    { method: "GET" },
+  );
+  return response.data;
+}
+
+/** Retrieve one immutable audit event for the Admin detail dialog. */
+export async function getAdminActivityLog(activityId: string) {
+  const response = await apiRequest<AdminActivityLog>(
+    `/admin/activity-logs/${encodeURIComponent(activityId)}`,
+    { method: "GET" },
+  );
+  return response.data;
+}

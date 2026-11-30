@@ -9,6 +9,7 @@ This update replaces the Phase 2 static workspace placeholders with live Platfor
 - `/owners/:ownerId` — Owner details, onboarding status and Property memberships.
 - `/properties` — searchable and paginated platform Property directory; create a Property and assign an existing Owner.
 - `/properties/:propertyId` — Property details and existing Owner memberships; assign another eligible account as Owner.
+- `/activity-logs` — read-only, searchable-by-supported-filters, paginated platform audit history with per-event details.
 - `/activate-account` — public Owner activation page from Phase 3; this is not an Admin sign-in route.
 
 The old Tenants, Agreements and Maintenance placeholders were removed from the Platform Admin navigation and route tree. Those resources are property-scoped Owner functions in the current API contract; this Admin API patch does not expose global Platform Admin endpoints for them. They should not be populated by calling Owner endpoints with a Platform Admin token.
@@ -26,6 +27,8 @@ The UI uses these existing Platform Admin routes:
 - `GET /api/v1/admin/properties/:propertyId`
 - `POST /api/v1/admin/properties`
 - `POST /api/v1/admin/properties/:propertyId/owners`
+- `GET /api/v1/admin/activity-logs?skip=0&limit=20&propertyId=&actorId=&actorRole=&action=`
+- `GET /api/v1/admin/activity-logs/:activityId`
 
 These are defined by the Avasri Owner/Property Onboarding Phase 2 API patch. Apply that patch to the existing `avasri-api` repository and restart the API. The backend must mount `adminOwnerRoutes` at `/api/v1/admin` and the connected MongoDB database must be the one containing your Avasri users, OwnerOnboarding, PropertyMembership and Property documents.
 
@@ -87,3 +90,18 @@ The Admin project's `dev` and `start` scripts bind Next.js to port **3001** so t
 - Owner creation shows the one-time temporary password only in the successful no-store API response; the UI presents it in a one-time dialog and does not persist it.
 - Reissuing an activation credential is only offered for pending Owner accounts. The backend remains authoritative for expiry, rate limits and authorization.
 - Existing Owner/Property records are not mutated by merely opening a page.
+
+
+## Activity Log integration
+
+The Activity Logs page consumes the Platform Admin audit routes from the latest API:
+
+- List: `GET /api/v1/admin/activity-logs`
+- Detail: `GET /api/v1/admin/activity-logs/:activityId`
+- Supported list query fields: `skip`, `limit`, `propertyId`, `actorId`, `actorRole`, and `action`.
+- The list response's `data` object contains `items` and `total`.
+- Each event contains `id`, `property_id`, `actor_id`, `actor_role`, `action`, `description`, `target_type`, `target_id`, and `created_at`.
+
+The route is protected by `authenticate` and `requirePlatformAdmin`. The Admin client sends the namespaced Platform Admin Bearer token and does not send `X-Property-Id`, because this is a global audit view. The UI is read-only: audit events are immutable and there are no create, edit, or delete controls.
+
+The backend records activity for Platform Admin, Owner, and Tenant actions. The global list route intentionally exposes cross-property audit data only to Platform Admins. Owner/Tenant activity feeds require separate server-side, property-scoped/self-scoped read routes and must not reuse the global Admin endpoint.
