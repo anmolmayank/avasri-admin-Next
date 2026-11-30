@@ -19,6 +19,7 @@ import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import AppLink from "@/components/app-link";
@@ -31,6 +32,7 @@ const navigationItems = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardOutlinedIcon },
   { label: "Owners", href: "/owners", icon: PeopleAltOutlinedIcon },
   { label: "Properties", href: "/properties", icon: ApartmentOutlinedIcon },
+  { label: "Activity Logs", href: "/activity-logs", icon: HistoryOutlinedIcon },
 ] as const;
 
 interface DashboardShellProps {
