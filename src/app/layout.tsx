@@ -10,12 +10,13 @@ export const metadata: Metadata = {
     template: "%s | Avasri Admin",
   },
   description: "Avasri property operations and administration portal.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#285C49",
+  themeColor: "#0E3B2E",
 };
 
 /**

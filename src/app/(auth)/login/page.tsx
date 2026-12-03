@@ -13,8 +13,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import AppLink from "@/components/app-link";
+import AvasriBrand from "@/components/brand/avasri-brand";
 import { useAuth } from "@/lib/auth/auth-context";
 
 /** Sign-in page for global platform administrators only. */
@@ -53,13 +53,20 @@ export default function LoginPage() {
   if (status === "loading" || status === "authenticated") return null;
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 3 }}>
+    <Card
+      variant="outlined"
+      sx={{
+        borderRadius: 4,
+        borderColor: "divider",
+        boxShadow: "0 18px 55px rgba(14, 59, 46, 0.09)",
+      }}
+    >
       <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
         <Stack sx={{ gap: 3 }}>
           <Stack sx={{ gap: 1, alignItems: "center", textAlign: "center" }}>
-            <HomeWorkOutlinedIcon color="primary" sx={{ fontSize: 42 }} aria-hidden="true" />
-            <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-              Avasri Admin
+            <AvasriBrand size={54} />
+            <Typography component="h1" variant="h5" sx={{ fontWeight: 700, color: "text.primary" }}>
+              Platform Administration
             </Typography>
             <Typography sx={{ color: "text.secondary" }}>
               Sign in with your platform administrator account.

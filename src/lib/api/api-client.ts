@@ -1,4 +1,9 @@
-import { ACCESS_TOKEN_STORAGE_KEY } from "@/lib/auth/storage";
+import {
+  ACCESS_TOKEN_STORAGE_KEY,
+  clearStoredAuthSession,
+} from "@/lib/auth/storage";
+
+export const AUTH_SESSION_EXPIRED_EVENT = "avasri-admin:session-expired";
 
 /** Standard success envelope returned by the Avasri Express API. */
 export interface ApiSuccess<TData> {
@@ -96,10 +101,25 @@ export async function apiRequest<TData>(
   }
 
   const body = payload as ApiSuccess<TData> | ApiFailure;
+
+  const failure = body as ApiFailure;
+  const failureMessage = failure.message ?? `The API request failed (HTTP ${response.status}).`;
+  const isExpiredJwt = /\b(jwt\s+)?expired\b|expired\s+(jwt|token)|token\s+has\s+expired/i.test(
+    failureMessage,
+  );
+
+  // Treat an expired JWT as an expired session even if the backend mistakenly
+  // reports HTTP 500 instead of the correct HTTP 401. Public auth endpoints
+  // (login, password recovery, etc.) must never clear an existing session here.
+  if (options.authenticated !== false && (response.status === 401 || isExpiredJwt)) {
+    clearStoredAuthSession();
+    window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
+    throw new ApiClientError(failureMessage, 401, failure.errors ?? []);
+  }
+
   if (!response.ok || body.success !== true) {
-    const failure = body as ApiFailure;
     throw new ApiClientError(
-      failure.message ?? `The API request failed (HTTP ${response.status}).`,
+      failureMessage,
       response.status,
       failure.errors ?? [],
     );

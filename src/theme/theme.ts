@@ -2,35 +2,33 @@
 
 import { createTheme } from "@mui/material/styles";
 
-/**
- * Central design tokens for Avasri Admin.
- * The primary and text colors are chosen to provide strong contrast on the
- * application's light surfaces. Always re-check contrast when adding colors.
- */
+/** Official Avasri brand system shared with the React application. */
 export const avasriTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#285C49",
-      dark: "#194332",
-      light: "#E7EEE5",
+      main: "#0E3B2E",
+      dark: "#082B21",
+      light: "#1F7A4C",
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#53665A",
+      main: "#1F7A4C",
+      light: "#A8D5A1",
+      dark: "#145A38",
       contrastText: "#FFFFFF",
     },
     background: {
-      default: "#F4F7F2",
+      default: "#F3F8F4",
       paper: "#FFFFFF",
     },
     text: {
-      primary: "#1E2D25",
-      secondary: "#53665A",
+      primary: "#17352B",
+      secondary: "#59665F",
     },
-    divider: "#D5DFD7",
+    divider: "#DCE7DF",
     success: {
-      main: "#245B3D",
+      main: "#1F7A4C",
       contrastText: "#FFFFFF",
     },
     warning: {
@@ -50,19 +48,24 @@ export const avasriTheme = createTheme({
     borderRadius: 12,
   },
   typography: {
-    fontFamily: 'Arial, "Helvetica Neue", sans-serif',
-    h1: { fontSize: "2rem", fontWeight: 700, lineHeight: 1.25 },
-    h2: { fontSize: "1.75rem", fontWeight: 700, lineHeight: 1.3 },
-    h3: { fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.35 },
+    fontFamily: '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    h1: { fontSize: "2rem", fontWeight: 750, lineHeight: 1.25, letterSpacing: "-0.035em" },
+    h2: { fontSize: "1.75rem", fontWeight: 700, lineHeight: 1.3, letterSpacing: "-0.025em" },
+    h3: { fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.02em" },
     h4: { fontSize: "1.375rem", fontWeight: 700, lineHeight: 1.4 },
     button: { textTransform: "none", fontWeight: 600 },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: { backgroundColor: "#F3F8F4" },
+      },
+    },
     MuiButtonBase: {
       styleOverrides: {
         root: {
           "&.Mui-focusVisible": {
-            outline: "3px solid #005FCC",
+            outline: "3px solid #1F7A4C",
             outlineOffset: 2,
           },
         },
@@ -73,14 +76,14 @@ export const avasriTheme = createTheme({
         root: {
           minHeight: 44,
           "&.Mui-selected": {
-            backgroundColor: "#E7EEE5",
-            color: "#194332",
+            backgroundColor: "rgba(168, 213, 161, 0.18)",
+            color: "#FFFFFF",
           },
           "&.Mui-selected:hover": {
-            backgroundColor: "#DCE8DD",
+            backgroundColor: "rgba(168, 213, 161, 0.26)",
           },
           "&.Mui-focusVisible": {
-            outline: "3px solid #005FCC",
+            outline: "3px solid #A8D5A1",
             outlineOffset: -3,
           },
         },
@@ -92,7 +95,7 @@ export const avasriTheme = createTheme({
           minWidth: 44,
           minHeight: 44,
           "&.Mui-focusVisible": {
-            outline: "3px solid #005FCC",
+            outline: "3px solid #1F7A4C",
             outlineOffset: 2,
           },
         },
@@ -102,10 +105,23 @@ export const avasriTheme = createTheme({
       styleOverrides: {
         root: {
           minHeight: 44,
+          borderRadius: 10,
           "&.Mui-focusVisible": {
-            outline: "3px solid #005FCC",
+            outline: "3px solid #1F7A4C",
             outlineOffset: 2,
           },
+        },
+        containedPrimary: {
+          boxShadow: "none",
+          "&:hover": { boxShadow: "none", backgroundColor: "#1F7A4C" },
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderColor: "#DCE7DF",
+          boxShadow: "0 4px 18px rgba(14, 59, 46, 0.06)",
         },
       },
     },
