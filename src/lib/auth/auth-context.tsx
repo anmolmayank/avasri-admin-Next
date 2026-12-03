@@ -9,7 +9,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { apiRequest, ApiClientError } from "@/lib/api/api-client";
+import {
+  apiRequest,
+  ApiClientError,
+  AUTH_SESSION_EXPIRED_EVENT,
+} from "@/lib/api/api-client";
 import {
   ACCESS_TOKEN_STORAGE_KEY,
   AUTH_USER_STORAGE_KEY,
@@ -97,6 +101,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       throw error;
     }
   }, [acceptAdmin, handleSessionFailure]);
+
+  // Any protected API request can discover an expired JWT. The API client
+  // clears storage and emits this event; synchronize React auth state so the
+  // workspace guard redirects the user to /login immediately.
+  useEffect(() => {
+    const handleSessionExpired = (): void => {
+      setUser(null);
+      setErrorMessage(null);
+      setStatus("unauthenticated");
+    };
+
+    window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => {
+      window.removeEventListener(AUTH_SESSION_EXPIRED_EVENT, handleSessionExpired);
+    };
+  }, []);
 
   // Revalidate the token with the backend after every page reload; stored UI data is not trusted.
   useEffect(() => {

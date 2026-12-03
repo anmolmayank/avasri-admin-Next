@@ -18,11 +18,11 @@ import {
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
-import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import AppLink from "@/components/app-link";
+import AvasriBrand from "@/components/brand/avasri-brand";
 import { useAuth } from "@/lib/auth/auth-context";
 
 const DRAWER_WIDTH = 264;
@@ -54,13 +54,8 @@ export default function DashboardShell({ children }: DashboardShellProps) {
 
   const navigation = (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box sx={{ minHeight: 72, display: "flex", alignItems: "center", justifyContent: "space-between", px: 2.5, gap: 1 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <HomeWorkOutlinedIcon color="primary" aria-hidden="true" />
-          <Typography component="span" variant="h6" sx={{ fontWeight: 700, color: "primary.dark" }}>
-            Avasri
-          </Typography>
-        </Box>
+      <Box sx={{ minHeight: 88, display: "flex", alignItems: "center", justifyContent: "space-between", px: 2.5, gap: 1 }}>
+        <AvasriBrand light size={44} />
         <IconButton
           onClick={closeMobileNavigation}
           aria-label="Close navigation menu"
@@ -71,6 +66,9 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       </Box>
 
       <Box component="nav" aria-label="Platform administration navigation" sx={{ px: 1.5, pb: 2 }}>
+        <Typography sx={{ px: 1.5, pb: 1.25, color: "rgba(255,255,255,0.58)", fontSize: 10, fontWeight: 700, letterSpacing: 1.5 }}>
+          ADMINISTRATION
+        </Typography>
         <List disablePadding>
           {navigationItems.map((item) => {
             const Icon = item.icon;
@@ -84,7 +82,20 @@ export default function DashboardShell({ children }: DashboardShellProps) {
                 selected={selected}
                 aria-current={selected ? "page" : undefined}
                 onClick={closeMobileNavigation}
-                sx={{ borderRadius: 2, mb: 0.5, minHeight: 44 }}
+                sx={{
+                  borderRadius: 2,
+                  mb: 0.5,
+                  minHeight: 46,
+                  color: "rgba(255,255,255,0.82)",
+                  "& .MuiListItemIcon-root": { color: "inherit" },
+                  "&.Mui-selected": {
+                    color: "#FFFFFF",
+                    backgroundColor: "rgba(168, 213, 161, 0.18)",
+                    boxShadow: "inset 3px 0 0 #A8D5A1",
+                  },
+                  "&.Mui-selected:hover": { backgroundColor: "rgba(168, 213, 161, 0.26)" },
+                  "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
+                }}
               >
                 <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
                   <Icon fontSize="small" aria-hidden="true" />
@@ -96,9 +107,9 @@ export default function DashboardShell({ children }: DashboardShellProps) {
         </List>
       </Box>
 
-      <Box sx={{ mt: "auto", p: 2 }}>
-        <Typography variant="caption" sx={{ color: "text.secondary" }}>
-          Avasri Admin · Platform workspace
+      <Box sx={{ mt: "auto", p: 2, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+        <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.68)" }}>
+          Platform workspace
         </Typography>
       </Box>
     </Box>
@@ -121,7 +132,9 @@ export default function DashboardShell({ children }: DashboardShellProps) {
             width: DRAWER_WIDTH,
             boxSizing: "border-box",
             borderRight: 1,
-            borderColor: "divider",
+            borderColor: "rgba(255,255,255,0.12)",
+            backgroundColor: "#0E3B2E",
+            color: "#FFFFFF",
           },
         }}
       >
@@ -136,7 +149,12 @@ export default function DashboardShell({ children }: DashboardShellProps) {
         slotProps={{ paper: { id: MOBILE_NAVIGATION_ID, "aria-label": "Mobile Admin navigation" } }}
         sx={{
           display: { xs: "block", md: "none" },
-          "& .MuiDrawer-paper": { width: DRAWER_WIDTH, maxWidth: "85vw" },
+          "& .MuiDrawer-paper": {
+            width: DRAWER_WIDTH,
+            maxWidth: "85vw",
+            backgroundColor: "#0E3B2E",
+            color: "#FFFFFF",
+          },
         }}
       >
         {navigation}
@@ -148,7 +166,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
           elevation={0}
           color="inherit"
           component="header"
-          sx={{ borderBottom: 1, borderColor: "divider" }}
+          sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "rgba(255,255,255,0.96)", backdropFilter: "blur(12px)" }}
         >
           <Toolbar sx={{ gap: 1, flexWrap: "wrap" }}>
             <IconButton
